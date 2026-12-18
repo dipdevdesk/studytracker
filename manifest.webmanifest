@@ -1,0 +1,19 @@
+{
+  "name": "Class 12 Study OS",
+  "short_name": "Study OS",
+  "description": "Personal CBSE Class 12 study planner and syllabus tracker",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5f0",
+  "theme_color": "#17251f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
