@@ -6,10 +6,12 @@ const SUBJECTS = [
  {id:"history",name:"History",short:"HIS",total:12,groups:[{name:"Part I",count:4},{name:"Part II",count:4},{name:"Part III",count:4}]},
  {id:"computer-science",name:"Computer Science",short:"CS",total:13,groups:[{name:"Computer",count:13}],extra:"Your source labels this section “Computer” and lists units 1–13. Individual chapter names were not visible."}
 ];
-const PHASES = [
- {range:"18 DEC — 16 JAN",title:"Syllabus coverage",desc:"Complete the first learning pass and make concise notes.",tag:"PHASE 01",detail:"Focus on first-time learning. Keep notes short and attempt recall or written practice before marking units complete."},
- {range:"17 JAN — 31 JAN",title:"Consolidation",desc:"Revise, practise answers and solve subject-wise questions.",tag:"PHASE 02",detail:"Strengthen memory, practise structured answers and identify topics that need another learning pass."},
- {range:"01 FEB — 15 FEB",title:"Final preparation",desc:"Attempt timed papers, analyse mistakes and revise weak areas.",tag:"PHASE 03",detail:"Practise under timed conditions, review mistakes and spend revision time where it has the highest value."}
+const WORKFLOW = [
+ {title:"Watch one-shot lectures",desc:"Complete the chapter through a one-shot lecture and understand the full topic.",detail:"Focus on understanding the chapter before moving ahead.",symbol:"▶"},
+ {title:"Identify chapter weightage",desc:"Check CBSE question-paper weightage and mark important, high-weightage chapters and topics.",detail:"Use the weightage to prioritise revision and practice—not to skip the rest of the syllabus.",symbol:"◎"},
+ {title:"Prepare simple notes",desc:"Make short, clear notes for quick revision.",detail:"Write only key points, definitions, formulas and facts. Avoid lengthy notes.",symbol:"✎"},
+ {title:"Practise previous year questions",desc:"Solve chapter-wise CBSE questions from the previous five years.",detail:"Attempt questions yourself, then review answers and note weak areas.",symbol:"▤"},
+ {title:"Extreme practice",desc:"Practise sample papers and exam-oriented questions.",detail:"Work on answer writing, timing and correcting mistakes.",symbol:"✓"}
 ];
 const STORE="class12-study-os-v1";
 const blankState=()=>({done:{},journal:[],theme:"light",extras:[]});
@@ -38,7 +40,7 @@ function renderStats(){
 function renderOverview(){
  $("overviewSubjects").innerHTML=SUBJECTS.map((s,i)=>{let d=subjectDone(s.id),p=Math.round(d/s.total*100);return `<article class="subject-card" data-open="${s.id}"><div class="subject-card-top"><span class="subject-index">0${i+1}</span><span class="subject-code">${s.short}</span></div><h3>${s.name}</h3><div class="subject-progress"><div class="progress-track"><i style="width:${p}%"></i></div><b>${p}%</b></div><small>${d} / ${s.total} units completed</small></article>`}).join("");
  document.querySelectorAll("[data-open]").forEach(c=>c.addEventListener("click",()=>{navigate("syllabus");$("subjectFilter").value=c.dataset.open;renderSyllabus()}));
- $("phaseTimeline").innerHTML=PHASES.map((p,i)=>`<div class="timeline-row"><span class="timeline-dot">${String(i+1).padStart(2,"0")}</span><div><small>${p.range}</small><b>${p.title}</b><p>${p.desc}</p></div></div>`).join("");
+ $("homeWorkflow").innerHTML=WORKFLOW.map((p,i)=>`<article class="workflow-row"><span class="workflow-number">0${i+1}</span><div><b>${p.title}</b><p>${p.desc}</p></div><span class="workflow-symbol">${p.symbol}</span></article>`).join("");
 }
 function renderSyllabus(){
  const filter=$("subjectFilter").value,query=$("searchUnits").value.toLowerCase().trim();
@@ -61,7 +63,7 @@ function renderSyllabus(){
  document.querySelectorAll("[data-remove-topic]").forEach(btn=>btn.addEventListener("click",()=>{state.extras.splice(Number(btn.dataset.removeTopic),1);save();renderSyllabus()}));
 }
 function renderStrategy(){
- $("strategyPhases").innerHTML=PHASES.map((p,i)=>`<article class="strategy-card"><div class="strategy-number">0${i+1}</div><div class="strategy-content"><span class="eyebrow">${p.tag} · ${p.range}</span><h2>${p.title}</h2><p>${p.desc}</p><div class="strategy-detail">${p.detail}</div></div><div class="phase-symbol">${["↗","◎","✦"][i]}</div></article>`).join("");
+ $("strategyPhases").innerHTML=WORKFLOW.map((p,i)=>`<article class="strategy-card"><div class="strategy-number">0${i+1}</div><div class="strategy-content"><h2>${p.title}</h2><p>${p.desc}</p><div class="strategy-detail">${p.detail}</div></div><div class="phase-symbol">${p.symbol}</div></article>`).join("");
 }
 function renderJournal(){
  const entries=[...state.journal].sort((a,b)=>b.date.localeCompare(a.date));
@@ -69,14 +71,27 @@ function renderJournal(){
  $("journalEntries").innerHTML=entries.length?entries.map(e=>`<article class="journal-entry"><div class="entry-date">${new Date(e.date+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</div><div class="entry-main"><div class="entry-top"><b>${safe(e.subject)}</b><span>${e.duration} min</span></div><p>${safe(e.notes)}</p>${e.next?`<small>UP NEXT · ${safe(e.next)}</small>`:""}</div><button class="delete-entry" data-delete-entry="${e.id}" aria-label="Delete entry">×</button></article>`).join(""):`<div class="empty-state"><span>✎</span><b>No study sessions yet</b><p>Your saved entries will appear here.</p></div>`;
  document.querySelectorAll("[data-delete-entry]").forEach(b=>b.addEventListener("click",()=>{if(confirm("Delete this study entry?")){state.journal=state.journal.filter(e=>e.id!==b.dataset.deleteEntry);save()}}));
 }
+
+let timerElapsed=0,timerStartedAt=null,timerInterval=null;
+function localDateValue(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function formatTimer(ms){const total=Math.floor(ms/1000),h=Math.floor(total/3600),m=Math.floor((total%3600)/60),s=total%60;return [h,m,s].map(v=>String(v).padStart(2,"0")).join(":")}
+function currentTimerMs(){return timerElapsed+(timerStartedAt?Date.now()-timerStartedAt:0)}
+function updateTimer(){ $("timerDisplay").textContent=formatTimer(currentTimerMs()); }
+function startTimer(){if(timerStartedAt)return;timerStartedAt=Date.now();$("timerStart").disabled=true;$("timerPause").disabled=false;timerInterval=setInterval(updateTimer,250);updateTimer()}
+function pauseTimer(){if(!timerStartedAt)return;timerElapsed=currentTimerMs();timerStartedAt=null;clearInterval(timerInterval);timerInterval=null;$("timerStart").disabled=false;$("timerPause").disabled=true;updateTimer()}
+function resetTimer(){pauseTimer();timerElapsed=0;updateTimer()}
 function renderAll(){renderStats();renderOverview();renderSyllabus();renderStrategy();renderJournal()}
 function setup(){
  SUBJECTS.forEach(s=>{let o=document.createElement("option");o.value=s.id;o.textContent=s.name;$("subjectFilter").append(o);let o2=o.cloneNode(true);$("entrySubject").append(o2)});
  $("todayLabel").textContent=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
- $("entryDate").value=new Date().toISOString().slice(0,10);
+ $("entryDate").value=localDateValue();
  $("searchUnits").addEventListener("input",renderSyllabus);$("subjectFilter").addEventListener("change",renderSyllabus);
  $("collapseAll").addEventListener("click",()=>{let bodies=[...document.querySelectorAll(".accordion-body")],collapse=bodies.some(b=>!b.hidden);bodies.forEach(b=>{b.hidden=collapse;b.previousElementSibling.setAttribute("aria-expanded",String(!collapse))});$("collapseAll").textContent=collapse?"Expand all":"Collapse all"});
- $("journalForm").addEventListener("submit",e=>{e.preventDefault();let entry={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date:$("entryDate").value,subject:SUBJECTS.find(s=>s.id===$("entrySubject").value).name,duration:Number($("entryDuration").value),notes:$("entryNotes").value.trim(),next:$("entryNext").value.trim()};state.journal.push(entry);$("journalForm").reset();$("entryDate").value=new Date().toISOString().slice(0,10);save();showToast("Study session saved.")});
+ $("journalForm").addEventListener("submit",e=>{e.preventDefault();let entry={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date:$("entryDate").value,subject:SUBJECTS.find(s=>s.id===$("entrySubject").value).name,duration:Number($("entryDuration").value),notes:$("entryNotes").value.trim(),next:$("entryNext").value.trim()};state.journal.push(entry);$("journalForm").reset();$("entryDate").value=localDateValue();save();showToast("Study session saved.")});
+ $("timerStart").addEventListener("click",startTimer);
+ $("timerPause").addEventListener("click",pauseTimer);
+ $("timerReset").addEventListener("click",resetTimer);
+ $("timerUse").addEventListener("click",()=>{const minutes=Math.floor(currentTimerMs()/60000);if(minutes<1){showToast("Study for at least one minute first.");return;}$("entryDuration").value=Math.min(1440,minutes);$("entryNotes").focus();showToast(`${minutes} minutes added to your entry.`)});
  $("backupBtn").addEventListener("click",()=>{let blob=new Blob([JSON.stringify({app:"Class 12 Study OS",version:1,exportedAt:new Date().toISOString(),state},null,2)],{type:"application/json"}),a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download="class12-study-backup.json";a.click();URL.revokeObjectURL(url);showToast("Backup downloaded.")});
  $("restoreBtn").addEventListener("click",()=>$("restoreFile").click());
  $("restoreFile").addEventListener("change",async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!data.state||typeof data.state!=="object"||!data.state.done||!Array.isArray(data.state.journal))throw Error("Invalid backup");if(confirm("Restore this backup? Your current progress and journal will be replaced.")){state={...blankState(),...data.state};save();showToast("Backup restored.")}}catch{showToast("That backup file could not be read.")}e.target.value=""});
@@ -85,5 +100,4 @@ function setup(){
  renderAll();
  if("serviceWorker" in navigator && location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(()=>{});
 }
-$("themeBtn").addEventListener("click",()=>{document.documentElement.dataset.theme=state.theme||"light"});
 setup();

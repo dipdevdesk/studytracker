@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#17251f">
   <meta name="description" content="Your personal CBSE Class 12 study planner and syllabus tracker.">
-  <title>Class 12 — Study OS</title>
+  <title>Studiq</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
@@ -47,8 +47,8 @@
 
       <section class="view active" id="view-overview">
         <div class="page-intro">
-          <div><p class="eyebrow">YOUR BOARD EXAMINATION JOURNEY</p><h1>Make every<br><em>study session count.</em></h1><p class="intro-copy">A clear system for your Class 12 preparation. Track the work, stay consistent, and keep moving.</p></div>
-          <div class="date-card"><span>PREPARATION WINDOW</span><strong>18 DEC <i>—</i> 15 FEB</strong><small>CBSE BOARD EXAMINATION · 2027</small></div>
+          <div><p class="eyebrow">CLASS 12 · CBSE 2027</p><h1>Study<br><em>strategy.</em></h1></div>
+          <div class="date-card"><span>PREPARATION WINDOW</span><strong>20 DEC <i>—</i> 15 FEB</strong><small>CBSE BOARD EXAMINATION · 2027</small></div>
         </div>
         <div class="stats-grid">
           <article class="stat-card"><span>SYLLABUS COMPLETED</span><strong id="statPercent">0%</strong><div class="progress-track"><i id="mainBar"></i></div><small id="statDone">0 of 97 numbered units</small></article>
@@ -57,10 +57,10 @@
         </div>
         <div class="section-heading"><div><p class="eyebrow">YOUR WORKLOAD</p><h2>Subject overview</h2></div><button class="text-button" data-goto="syllabus">Open syllabus tracker ↗</button></div>
         <div class="subject-grid" id="overviewSubjects"></div>
-        <div class="bottom-grid">
-          <section class="panel phase-panel"><div class="panel-heading"><div><p class="eyebrow">THE ROAD AHEAD</p><h2>Preparation phases</h2></div><span class="pill">60 DAYS</span></div><div id="phaseTimeline"></div></section>
-          <section class="panel focus-panel"><div class="panel-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>Pick up where you left off</h2></div></div><p class="muted">Your next step is simple: open a subject, complete a unit, and record what you learned.</p><button class="primary-btn" data-goto="syllabus">Continue studying <span>→</span></button><div class="focus-note"><span class="note-icon">✦</span><p><b>Study rule</b><br>Mark a unit complete only after studying it and attempting recall or written practice.</p></div></section>
-        </div>
+        <section class="panel home-workflow">
+          <div class="panel-heading"><div><p class="eyebrow">YOUR DAILY APPROACH</p><h2>Study workflow</h2></div><button class="text-button" data-goto="strategy">Full plan ↗</button></div>
+          <div id="homeWorkflow" class="workflow-list"></div>
+        </section>
         <footer>BUILT FOR YOUR FOCUS <span>STRATEGY FOR CLASS 12 · CBSE 2027</span></footer>
       </section>
 
@@ -72,14 +72,23 @@
       </section>
 
       <section class="view" id="view-strategy">
-        <div class="page-title-row"><div><p class="eyebrow">18 DECEMBER 2026 — 15 FEBRUARY 2027</p><h1>The preparation plan</h1><p class="muted">Three focused phases. Each has a different job.</p></div><div class="mini-total"><b>60</b><span>CALENDAR DAYS</span></div></div>
-        <div class="strategy-banner"><div><span class="eyebrow">THE PRINCIPLE</span><h2>Coverage first.<br><em>Then consolidation. Then exam readiness.</em></h2></div><div class="banner-stamp">2027<br>CBSE</div></div>
+        <div class="page-title-row"><div><p class="eyebrow">20 DECEMBER 2026 — 15 FEBRUARY 2027</p><h1>Study workflow</h1><p class="muted">Follow these five steps for each chapter.</p></div><div class="mini-total"><b>05</b><span>STEPS</span></div></div>
         <div id="strategyPhases" class="strategy-phases"></div>
-        <div class="source-note"><b>Keep the plan realistic</b><p>The dates and phase descriptions below are transcribed from your document. They are milestones, not a guarantee that every unit will take the same amount of time. Adjust your daily workload based on actual progress.</p></div>
       </section>
 
       <section class="view" id="view-journal">
-        <div class="page-title-row"><div><p class="eyebrow">REFLECT · RECORD · IMPROVE</p><h1>Study journal</h1><p class="muted">Keep a simple record of your study sessions and what needs attention.</p></div></div>
+        <div class="page-title-row"><div><p class="eyebrow">DAILY STUDY RECORD</p><h1>Study journal</h1><p class="muted">Record what you studied, how long you studied, and what to do next.</p></div></div>
+        <section class="panel timer-panel">
+          <div class="panel-heading"><div><p class="eyebrow">STUDY TIMER</p><h2>Track a session</h2></div><span class="pill">STOPWATCH</span></div>
+          <p class="muted timer-help">Start when you begin studying. Pause for breaks, then use the total time in your journal entry.</p>
+          <div class="timer-display" id="timerDisplay" role="timer" aria-live="off">00:00:00</div>
+          <div class="timer-controls">
+            <button class="primary-btn" id="timerStart">Start <span>▶</span></button>
+            <button class="subtle-btn" id="timerPause" disabled>Pause</button>
+            <button class="subtle-btn" id="timerReset">Reset</button>
+            <button class="subtle-btn" id="timerUse">Use time in entry</button>
+          </div>
+        </section>
         <div class="journal-layout">
           <section class="panel journal-form"><div class="panel-heading"><div><p class="eyebrow">NEW ENTRY</p><h2>Log a study session</h2></div></div>
             <form id="journalForm">

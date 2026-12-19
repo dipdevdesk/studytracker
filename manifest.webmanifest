@@ -1,6 +1,6 @@
 {
-  "name": "Class 12 Study OS",
-  "short_name": "Study OS",
+  "name": "Studiq",
+  "short_name": "Studiq",
   "description": "Personal CBSE Class 12 study planner and syllabus tracker",
   "start_url": "./",
   "scope": "./",
